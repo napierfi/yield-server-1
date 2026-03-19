@@ -46,6 +46,10 @@ const chains = {
     name: 'hyperliquid',
     slug: 'hyperliquid',
   },
+  98866: {
+    name: 'plume_mainnet',
+    slug: 'plume',
+  },
 };
 
 const api = `https://api-v2.napier.finance/v1/market?minimumTvlUsd=0&orderBy=totalTvlInUsd&orderDirection=desc&skip=0&take=10000`;
@@ -61,7 +65,7 @@ async function apy() {
   const markets = res.data;
 
   const apys = markets
-    .filter((m) => !m.status.isMatured)
+    .filter((m) => !m.status.isMatured && chains[m.metadata.chainId])
     .map((market) => {
       const chainId = market.metadata.chainId;
       const chain = chains[chainId];
