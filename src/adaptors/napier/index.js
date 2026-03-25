@@ -65,7 +65,7 @@ async function apy() {
   const markets = res.data;
 
   const apys = markets
-    .filter((m) => !m.status.isMatured && chains[m.metadata.chainId])
+    .filter((m) => !m.status.isMatured && chains[m.metadata.chainId] && Number(m.metrics.totalTvlInUsdFmt) > 0)
     .map((market) => {
       const chainId = market.metadata.chainId;
       const chain = chains[chainId];
@@ -92,7 +92,7 @@ async function apy() {
         project: 'napier',
         symbol: utils.formatSymbol(market.tokens.targetToken.symbol),
         tvlUsd: Number(market.metrics.poolTvlInUsdFmt),
-        apyBase: Number(market.metrics.poolApy) - Number(market.metrics.poolTargetRewardsApy || 0),
+        apyBase: Math.max(0, Number(market.metrics.poolApy) - Number(market.metrics.poolTargetRewardsApy || 0)),
         apyReward: Number(market.metrics.poolTargetRewardsApy || 0),
         rewardTokens: poolRewardTokens,
         underlyingTokens: [
@@ -113,7 +113,7 @@ async function apy() {
         project: 'napier',
         symbol: utils.formatSymbol(market.tokens.targetToken.symbol),
         tvlUsd: Number(market.metrics.ptTvlInUsdFmt),
-        apyBase: Number(market.metrics.impliedApy),
+        apyBase: Math.max(0, Number(market.metrics.impliedApy)),
         apyReward: Number(rewardApy),
         rewardTokens,
         underlyingTokens: [market.tokens.targetToken.address],
